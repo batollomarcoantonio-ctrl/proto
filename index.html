@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Tag-B.A.L.A.I</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0D1B2A;--surface:#142233;--surface2:#1A2E45;--card:#1F3550;
+  --accent:#F97316;--accent2:#22D3EE;--accent3:#4ADE80;
+  --text:#F0F4F8;--muted:#8BA3BE;--danger:#F43F5E;--warn:#FBBF24;
+  --r:18px;--rb:24px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{width:100%;height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);overflow:hidden;position:fixed;-webkit-overflow-scrolling:touch}
+#app{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{display:none;flex-direction:column;position:absolute;inset:0;animation:fadeIn .25s ease;overflow:hidden}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LOGIN ── */
+#screen-login{background:linear-gradient(160deg,#0D1B2A 0%,#0a2340 60%,#0d1b2a 100%);justify-content:center;align-items:center}
+.login-wrap{width:100%;max-width:380px;padding:32px 24px;display:flex;flex-direction:column;align-items:center}
+.login-logo{width:76px;height:76px;background:var(--accent);border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;position:relative;overflow:hidden}
+.login-logo::before{content:'';position:absolute;width:110px;height:110px;background:rgba(255,255,255,.08);border-radius:50%;top:-25px;right:-25px}
+.login-logo svg{width:44px;height:44px;stroke:#fff;stroke-width:1.5;fill:none}
+.login-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:4px}
+.login-title span{color:var(--accent)}
+.login-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:28px;line-height:1.5}
+.login-tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;width:100%;margin-bottom:22px}
+.ltab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:500;border-radius:9px;cursor:pointer;color:var(--muted);transition:.2s}
+.ltab.on{background:var(--accent);color:#fff}
+.login-form{width:100%;display:flex;flex-direction:column;gap:11px}
+.lf-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.lf-input{width:100%;background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;transition:.2s}
+.lf-input:focus{border-color:var(--accent);background:var(--surface2)}
+.login-hint{background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2);border-radius:10px;padding:10px 12px;font-size:11px;color:var(--accent2);line-height:1.5}
+.login-btn{background:var(--accent);color:#fff;border:none;padding:14px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;margin-top:4px;transition:.15s}
+.login-btn:active{transform:scale(.98)}
+.login-err{font-size:12px;color:var(--danger);text-align:center;min-height:18px}
+
+/* ── STATUS BAR ── */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--safe-top) + 10px) 20px 6px;font-size:11px;color:var(--muted);flex-shrink:0}
+.screen-body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-bottom) + 70px)}
+.nav{display:flex;background:var(--surface);border-top:1px solid rgba(255,255,255,.07);padding:8px 0 calc(var(--safe-bottom)+10px);flex-shrink:0;position:absolute;bottom:0;left:0;right:0;z-index:50}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--muted);font-size:9px;font-family:'DM Sans',sans-serif;border:none;background:none;transition:.2s;padding:4px 0}
+.nav-btn.on{color:var(--accent)}
+.nav-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.nav-icon svg{width:20px;height:20px;stroke-width:1.8}
+.topbar{padding:10px 20px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.topbar-icon{width:36px;height:36px;background:var(--surface2);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.topbar-icon svg{width:18px;height:18px;stroke:var(--muted);stroke-width:1.8;fill:none}
+
+/* ── HOME ── */
+.home-hero{margin:0 14px 14px;background:linear-gradient(135deg,var(--accent) 0%,#c2410c 100%);border-radius:var(--rb);padding:18px;position:relative;overflow:hidden}
+.home-hero::after{content:'';position:absolute;width:140px;height:140px;background:rgba(255,255,255,.07);border-radius:50%;bottom:-40px;right:-30px}
+.hero-label{font-size:11px;color:rgba(255,255,255,.75);letter-spacing:.5px;text-transform:uppercase}
+.hero-title{font-family:'Syne',sans-serif;font-size:21px;font-weight:700;color:#fff;margin-top:4px;line-height:1.2}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:5px}
+.hero-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 10px;font-size:11px;color:#fff;margin-top:10px}
+.dot{width:6px;height:6px;border-radius:50%;background:#4ADE80;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--muted);padding:0 18px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px 14px}
+.quick-card{background:var(--surface);border-radius:16px;padding:13px;cursor:pointer;border:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;gap:8px}
+.qc-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.qc-icon svg{width:19px;height:19px;fill:none;stroke-width:1.8}
+.qc-label{font-size:13px;font-weight:500;color:var(--text)}
+.qc-sub{font-size:11px;color:var(--muted)}
+.alert-banner{margin:0 14px 14px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:16px;padding:13px;display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+.alert-icon{width:32px;height:32px;background:rgba(251,191,36,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.alert-icon svg{width:16px;height:16px;stroke:var(--warn);fill:none;stroke-width:1.8}
+.alert-text .t1{font-size:13px;font-weight:500;color:var(--warn)}
+.alert-text .t2{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── MAP ── */
+.map-container{flex-shrink:0;height:220px;background:var(--surface);margin:0 14px;border-radius:var(--rb);position:relative;overflow:hidden}
+.map-bg{width:100%;height:100%;position:relative}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px);background-size:26px 26px}
+.map-roads{position:absolute;inset:0;width:100%;height:100%}
+.shelter-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.pin-label{background:var(--card);border-radius:7px;padding:2px 6px;font-size:9px;color:var(--text);margin-top:2px;white-space:nowrap;border:1px solid rgba(255,255,255,.1)}
+.user-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.user-dot{width:13px;height:13px;border-radius:50%;background:var(--accent2);border:2px solid #fff}
+.user-ring{position:absolute;top:50%;left:50%;width:34px;height:34px;border-radius:50%;background:rgba(34,211,238,.15);transform:translate(-50%,-50%);animation:ring 2s infinite}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.map-legend{position:absolute;bottom:10px;left:10px;background:rgba(13,27,42,.85);border-radius:9px;padding:7px 9px}
+.legend-row{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--muted)}
+.l-dot{width:7px;height:7px;border-radius:50%}
+.shelter-list{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.shelter-item{background:var(--surface);border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;border:1px solid rgba(255,255,255,.05)}
+.si-icon{width:38px;height:38px;border-radius:11px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si-icon svg{width:18px;height:18px;stroke:var(--accent2);fill:none;stroke-width:1.8}
+.si-name{font-size:13px;font-weight:500;color:var(--text)}
+.si-loc{font-size:10px;color:var(--muted);margin-top:1px}
+.si-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cap-bar{width:58px;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.cap-fill{height:100%;border-radius:3px}
+
+/* ── ALERTS ── */
+.alert-list{padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.alert-card{border-radius:16px;padding:13px;border:1px solid;cursor:pointer}
+.ac-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.ac-badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500}
+.ac-time{font-size:10px;margin-left:auto;color:var(--muted)}
+.ac-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.ac-body{font-size:12px;line-height:1.5;color:var(--muted)}
+.filter-row{display:flex;gap:7px;padding:8px 14px;overflow-x:auto;flex-shrink:0}
+.filter-row::-webkit-scrollbar{display:none}
+.fpill{background:var(--surface);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.fpill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── CHECKLIST ── */
+.prog-bar-wrap{margin:0 14px 12px;background:var(--surface);border-radius:16px;padding:13px;border:1px solid rgba(255,255,255,.05)}
+.prog-label{font-size:12px;color:var(--muted);margin-bottom:7px}
+.prog-track{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent3),#16a34a);border-radius:4px;transition:.4s}
+.prog-val{font-size:13px;font-weight:500;color:var(--accent3);margin-top:5px;text-align:right}
+.kit-section{padding:0 14px;display:flex;flex-direction:column;gap:9px}
+.kit-cat{background:var(--surface);border-radius:16px;padding:13px;border:1px solid rgba(255,255,255,.05)}
+.kit-cat-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.kc-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.kc-icon svg{width:15px;height:15px;fill:none;stroke-width:1.8}
+.kc-title{font-size:13px;font-weight:500;flex:1}
+.kc-prog{font-size:11px;color:var(--muted)}
+.kit-item{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}
+.kit-cb{width:18px;height:18px;border-radius:6px;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kit-cb.checked{background:var(--accent3);border-color:var(--accent3)}
+.kit-cb.checked::after{content:'✓';font-size:11px;color:#fff}
+.kit-item-label{font-size:13px;color:var(--text);flex:1}
+.kit-item.done .kit-item-label{color:var(--muted);text-decoration:line-through}
+
+/* ── CHAT ── */
+.chat-list{padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.chat-thread{background:var(--surface);border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid rgba(255,255,255,.05)}
+.ct-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;font-family:'Syne',sans-serif}
+.ct-name{font-size:13px;font-weight:500}
+.ct-msg{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.ct-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ct-time{font-size:10px;color:var(--muted)}
+.ct-badge{background:var(--accent);width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+#chat-msg-view{display:none;flex-direction:column;position:absolute;inset:0;background:var(--bg);z-index:10}
+#chat-msg-view.show{display:flex}
+.chat-header{padding:calc(var(--safe-top)+10px) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.chat-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chat-back svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8}
+.chat-name{font-size:14px;font-weight:500;flex:1}
+.chat-status{font-size:11px;color:var(--accent3)}
+.messages{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.msg{display:flex;flex-direction:column;max-width:76%}
+.msg.out{align-self:flex-end;align-items:flex-end}
+.msg.in{align-self:flex-start;align-items:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.4}
+.msg.in .msg-bubble{background:var(--surface2);border-radius:16px 16px 16px 4px}
+.msg.out .msg-bubble{background:var(--accent);border-radius:16px 16px 4px 16px;color:#fff}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px}
+.chat-input{padding:10px 14px calc(var(--safe-bottom)+12px);display:flex;gap:8px;align-items:center;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;background:var(--bg)}
+.chat-input input{flex:1;background:var(--surface2);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:10px 15px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif}
+.chat-send{width:38px;height:38px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.chat-send svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8}
+
+/* ── HOST ── */
+.form-wrap{padding:10px 14px;display:flex;flex-direction:column;gap:11px}
+.form-section{background:var(--surface);border-radius:16px;padding:13px;border:1px solid rgba(255,255,255,.05)}
+.fs-title{font-size:11px;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:11px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.field label{font-size:11px;color:var(--muted)}
+.field input,.field select,.field textarea{background:var(--surface2);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;width:100%;-webkit-appearance:none}
+.field textarea{height:68px;resize:none}
+.bray-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.bray-pill{background:var(--surface2);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:7px 8px;font-size:11px;color:var(--muted);cursor:pointer;text-align:center}
+.bray-pill.sel{background:rgba(249,115,22,.2);border-color:var(--accent);color:var(--accent)}
+.submit-btn{background:var(--accent);color:#fff;border:none;padding:15px;border-radius:var(--r);font-size:15px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;width:100%;margin-bottom:4px}
+
+/* ── COMMUNITY ── */
+.report-list{padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.report-card{background:var(--surface);border-radius:16px;padding:13px;border:1px solid rgba(255,255,255,.05);cursor:pointer}
+.rc-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rc-type{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500}
+.rc-time{font-size:10px;color:var(--muted);margin-left:auto}
+.rc-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.rc-desc{font-size:11px;color:var(--muted);line-height:1.4}
+.rc-loc{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);margin-top:6px}
+.rc-loc svg{width:10px;height:10px;stroke:var(--muted);fill:none;stroke-width:2}
+.report-fab{position:fixed;bottom:calc(var(--safe-bottom)+76px);right:18px;width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:40;box-shadow:0 4px 16px rgba(249,115,22,.4)}
+.report-fab svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8}
+
+/* ── OFFLINE ── */
+.offline-banner{margin:0 14px 14px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:16px;padding:13px;display:flex;gap:10px;align-items:center}
+.ob-icon{width:32px;height:32px;background:rgba(74,222,128,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ob-icon svg{width:16px;height:16px;stroke:var(--accent3);fill:none;stroke-width:1.8}
+.ob-text .t1{font-size:13px;font-weight:500;color:var(--accent3)}
+.ob-text .t2{font-size:11px;color:var(--muted)}
+.guide-list{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.guide-card{background:var(--surface);border-radius:14px;padding:13px;border:1px solid rgba(255,255,255,.05);cursor:pointer;display:flex;align-items:center;gap:11px}
+.gc-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gc-icon svg{width:17px;height:17px;fill:none;stroke-width:1.8}
+.gc-label{font-size:13px;font-weight:500;flex:1}
+.gc-size{font-size:10px;color:var(--muted)}
+.gc-dl{width:28px;height:28px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.gc-dl svg{width:14px;height:14px;stroke:var(--accent2);fill:none;stroke-width:1.8}
+
+/* ── MODAL (reports) ── */
+.report-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;flex-direction:column;justify-content:flex-end;z-index:200}
+.report-modal.hidden{display:none}
+.rm-sheet{background:var(--surface);border-radius:var(--rb) var(--rb) 0 0;padding:18px 18px calc(var(--safe-bottom)+30px);display:flex;flex-direction:column;gap:11px}
+.rm-handle{width:38px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;align-self:center;margin-bottom:6px}
+.rm-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.rm-types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rmt{border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.1);font-size:12px}
+.rmt.sel{border-color:var(--accent);background:rgba(249,115,22,.1)}
+.rmt-icon{font-size:20px;margin-bottom:3px}
+
+/* ══════════════════════════════════════
+   ADMIN DASHBOARD STYLES
+══════════════════════════════════════ */
+#screen-admin{background:var(--bg)}
+.admin-header{background:linear-gradient(135deg,#1a0f3e 0%,#0D1B2A 100%);border-bottom:1px solid rgba(167,139,250,.2);flex-shrink:0}
+.admin-topbar{padding:calc(var(--safe-top)+10px) 16px 0;display:flex;align-items:center;justify-content:space-between}
+.admin-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff}
+.admin-badge{background:rgba(167,139,250,.2);border:1px solid rgba(167,139,250,.4);color:#a78bfa;font-size:10px;padding:3px 10px;border-radius:20px}
+.admin-tabs{display:flex;gap:0;overflow-x:auto;padding:10px 16px 0;-webkit-overflow-scrolling:touch}
+.admin-tabs::-webkit-scrollbar{display:none}
+.atab{padding:8px 14px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;transition:.2s}
+.atab.on{color:#a78bfa;border-bottom-color:#a78bfa}
+.admin-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(var(--safe-bottom)+20px)}
+.admin-section{display:none}
+.admin-section.on{display:block}
+
+/* stat cards */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.stat-card{background:var(--surface);border-radius:14px;padding:13px;border:1px solid rgba(255,255,255,.05)}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:3px}
+.stat-val{font-size:22px;font-weight:700;font-family:'Syne',sans-serif}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.stat-card.wide{grid-column:1/-1}
+
+/* table rows */
+.admin-row{background:var(--surface);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:9px;border:1px solid rgba(255,255,255,.05);margin-bottom:8px}
+.ar-main{flex:1;min-width:0}
+.ar-name{font-size:13px;font-weight:500;color:var(--text)}
+.ar-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.ar-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{padding:5px 12px;border-radius:8px;font-size:11px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.btn-approve{background:rgba(74,222,128,.2);color:var(--accent3)}
+.btn-reject{background:rgba(244,63,94,.2);color:var(--danger)}
+.btn-edit{background:rgba(34,211,238,.15);color:var(--accent2)}
+.btn-delete{background:rgba(244,63,94,.15);color:var(--danger)}
+.btn-view{background:rgba(249,115,22,.15);color:var(--accent)}
+.btn-resolve{background:rgba(74,222,128,.15);color:var(--accent3)}
+.btn-primary{background:var(--accent);color:#fff;padding:8px 16px;border-radius:10px;font-size:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+
+/* capacity meters */
+.cap-row{background:var(--surface);border-radius:12px;padding:12px 13px;margin-bottom:8px;border:1px solid rgba(255,255,255,.05)}
+.cap-row-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cap-name{font-size:13px;font-weight:500}
+.cap-pct{font-size:12px;font-weight:600}
+.cap-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:4px}
+.cap-fill2{height:100%;border-radius:4px;transition:.4s}
+.cap-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+
+/* badge/tag */
+.tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.tag-open{background:rgba(74,222,128,.15);color:var(--accent3)}
+.tag-warn{background:rgba(251,191,36,.15);color:var(--warn)}
+.tag-full{background:rgba(244,63,94,.15);color:var(--danger)}
+.tag-pending{background:rgba(167,139,250,.15);color:#a78bfa}
+.tag-resolved{background:rgba(34,211,238,.15);color:var(--accent2)}
+
+/* live ticker */
+.live-row{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:10px;padding:9px 12px;margin-bottom:7px;border:1px solid rgba(255,255,255,.04)}
+.lr-time{font-size:10px;color:var(--muted);flex-shrink:0;width:44px}
+.lr-shelter{font-size:11px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-delta{font-size:12px;font-weight:600;flex-shrink:0}
+.lr-delta.up{color:var(--accent3)}
+.lr-delta.dn{color:var(--danger)}
+
+/* broadcast form */
+.broadcast-form{background:var(--surface);border-radius:16px;padding:14px;border:1px solid rgba(255,255,255,.05);margin-bottom:12px}
+.bf-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.bf-select{width:100%;background:var(--surface2);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;margin-bottom:10px;-webkit-appearance:none}
+.bf-input{width:100%;background:var(--surface2);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;margin-bottom:10px}
+.bf-textarea{width:100%;background:var(--surface2);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;height:80px;resize:none;margin-bottom:10px}
+.level-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.level-pill{border-radius:9px;padding:9px 6px;text-align:center;font-size:11px;cursor:pointer;border:1.5px solid rgba(255,255,255,.1)}
+.level-pill.sel{border-color:var(--accent);background:rgba(249,115,22,.12)}
+.sent-list{display:flex;flex-direction:column;gap:8px}
+.sent-item{background:var(--surface);border-radius:12px;padding:11px 13px;border:1px solid rgba(255,255,255,.05)}
+.sent-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sent-title{font-size:13px;font-weight:500}
+.sent-body{font-size:11px;color:var(--muted);line-height:1.4}
+.sent-meta{font-size:10px;color:var(--muted);margin-top:5px}
+
+/* shelter add modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;justify-content:flex-end;z-index:300}
+.modal-overlay.hidden{display:none}
+.modal-sheet{background:var(--surface);border-radius:var(--rb) var(--rb) 0 0;padding:18px 18px calc(var(--safe-bottom)+30px);max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-handle{width:38px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:0 auto 14px}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:14px}
+.modal-actions{display:flex;gap:8px;margin-top:4px}
+.modal-cancel{flex:1;padding:13px;border-radius:12px;background:var(--surface2);border:1px solid rgba(255,255,255,.08);color:var(--muted);font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.modal-save{flex:1;padding:13px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+
+/* emergency banner */
+.emergency-banner{background:linear-gradient(135deg,rgba(244,63,94,.25),rgba(244,63,94,.1));border:1px solid rgba(244,63,94,.4);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.eb-icon{width:40px;height:40px;background:rgba(244,63,94,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:pulse 1.5s infinite}
+.eb-icon svg{width:20px;height:20px;stroke:var(--danger);fill:none;stroke-width:1.8}
+.eb-title{font-size:14px;font-weight:600;color:var(--danger)}
+.eb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.hidden{display:none!important}
+.flex-between{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-head{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px}
+.divider{height:1px;background:rgba(255,255,255,.06);margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div class="screen active" id="screen-login">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div class="login-title">Tag-<span>B.A.L.A.I</span></div>
+    <div class="login-sub">Barangay Alagad ng Ligtas na Aruga at Impormasyon<br>San Enrique, Iloilo</div>
+    <div class="login-tabs">
+      <div class="ltab on" onclick="switchLoginTab('resident')">Resident</div>
+      <div class="ltab" onclick="switchLoginTab('admin')">Admin / MDRRMO</div>
+    </div>
+    <div class="login-form">
+      <div id="login-resident-hint" class="login-hint">
+        👤 <strong>Resident demo:</strong> Use any phone number and password to sign in as a resident.
+      </div>
+      <div id="login-admin-hint" class="login-hint hidden">
+        🔐 <strong>Admin demo:</strong> Username: <strong>admin</strong> · Password: <strong>mdrrmo2024</strong>
+      </div>
+      <div class="field">
+        <div class="lf-label" id="login-id-label">Phone Number</div>
+        <input class="lf-input" id="login-id" type="text" placeholder="+63 912 345 6789"/>
+      </div>
+      <div class="field">
+        <div class="lf-label">Password</div>
+        <input class="lf-input" id="login-pw" type="password" placeholder="••••••••"/>
+      </div>
+      <div class="login-err" id="login-err"></div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div class="screen" id="screen-home">
+  <div class="statusbar"><span>9:41</span><span>San Enrique, Iloilo</span><span>⚡ 87%</span></div>
+  <div class="topbar">
+    <div>
+      <div style="font-size:12px;color:var(--muted)">Kamusta, Maayong aga 👋</div>
+      <div class="topbar-title">Tag-B.A.L.A.I</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="topbar-icon" onclick="showScreen('alerts')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div style="position:absolute;width:8px;height:8px;background:var(--danger);border-radius:50%;top:5px;right:5px;border:1.5px solid var(--bg)"></div>
+      </div>
+      <div class="topbar-icon" onclick="doLogout()" title="Logout">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="home-hero">
+      <div class="hero-label">Disaster Response Network</div>
+      <div class="hero-title">Stay Safe During<br>Emergencies</div>
+      <div class="hero-sub">Real-time shelters · Navigation · Alerts</div>
+      <div class="hero-badge"><div class="dot"></div> 3 Shelters Active Nearby</div>
+    </div>
+    <div class="alert-banner" onclick="showScreen('alerts')">
+      <div class="alert-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="alert-text">
+        <div class="t1">⚠ Yellow Rain Warning — Active</div>
+        <div class="t2">Tap to view all emergency alerts for San Enrique</div>
+      </div>
+    </div>
+    <div class="section-title">Quick Access</div>
+    <div class="quick-grid">
+      <div class="quick-card" onclick="showScreen('map')">
+        <div class="qc-icon" style="background:rgba(34,211,238,.15)"><svg viewBox="0 0 24 24" stroke="var(--accent2)"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><div class="qc-label">Find Shelters</div><div class="qc-sub">Nearest evac centers</div></div>
+      </div>
+      <div class="quick-card" onclick="showScreen('alerts')">
+        <div class="qc-icon" style="background:rgba(251,191,36,.15)"><svg viewBox="0 0 24 24" stroke="var(--warn)"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+        <div><div class="qc-label">Alerts</div><div class="qc-sub">2 active warnings</div></div>
+      </div>
+      <div class="quick-card" onclick="showScreen('kit')">
+        <div class="qc-icon" style="background:rgba(74,222,128,.15)"><svg viewBox="0 0 24 24" stroke="var(--accent3)"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div><div class="qc-label">Go Bag Kit</div><div class="qc-sub">Disaster checklist</div></div>
+      </div>
+      <div class="quick-card" onclick="showScreen('community')">
+        <div class="qc-icon" style="background:rgba(249,115,22,.15)"><svg viewBox="0 0 24 24" stroke="var(--accent)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div><div class="qc-label">Report Hazard</div><div class="qc-sub">Community reports</div></div>
+      </div>
+      <div class="quick-card" onclick="showScreen('chat')">
+        <div class="qc-icon" style="background:rgba(167,139,250,.15)"><svg viewBox="0 0 24 24" stroke="#a78bfa"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <div><div class="qc-label">Chat</div><div class="qc-sub">Talk to shelter admin</div></div>
+      </div>
+      <div class="quick-card" onclick="showScreen('offline')">
+        <div class="qc-icon" style="background:rgba(34,211,238,.1)"><svg viewBox="0 0 24 24" stroke="var(--accent2)"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></div>
+        <div><div class="qc-label">Offline Access</div><div class="qc-sub">Guides without signal</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn on" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ MAP ══════════════ -->
+<div class="screen" id="screen-map">
+  <div class="statusbar"><span>9:41</span><span>GPS Active</span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Evacuation Centers</div></div>
+  <div class="map-container">
+    <div class="map-bg">
+      <div class="map-grid"></div>
+      <svg class="map-roads" viewBox="0 0 340 220" preserveAspectRatio="xMidYMid slice">
+        <line x1="0" y1="110" x2="340" y2="110" stroke="rgba(255,255,255,.06)" stroke-width="12"/>
+        <line x1="170" y1="0" x2="170" y2="220" stroke="rgba(255,255,255,.06)" stroke-width="8"/>
+        <line x1="0" y1="70" x2="200" y2="160" stroke="rgba(255,255,255,.04)" stroke-width="6"/>
+        <text x="18" y="40" font-size="9" fill="rgba(255,255,255,.2)" font-family="DM Sans">Brgy. Rumagayray</text>
+        <text x="195" y="40" font-size="9" fill="rgba(255,255,255,.2)" font-family="DM Sans">Brgy. Compo</text>
+        <text x="10" y="165" font-size="9" fill="rgba(255,255,255,.2)" font-family="DM Sans">Brgy. Camiri</text>
+        <text x="210" y="175" font-size="9" fill="rgba(255,255,255,.2)" font-family="DM Sans">Brgy. Gines</text>
+      </svg>
+      <div class="shelter-pin" style="top:42px;left:52px"><div class="pin-dot" style="background:#22D3EE"></div><div class="pin-label">Rumagayray ES</div></div>
+      <div class="shelter-pin" style="top:42px;right:44px"><div class="pin-dot" style="background:#4ADE80"></div><div class="pin-label">Compo Brgy Hall</div></div>
+      <div class="shelter-pin" style="bottom:55px;left:26px"><div class="pin-dot" style="background:#FBBF24"></div><div class="pin-label">Compo Gym</div></div>
+      <div class="shelter-pin" style="bottom:38px;right:36px"><div class="pin-dot" style="background:#F43F5E"></div><div class="pin-label">Gines Elem.</div></div>
+      <div class="user-pin"><div class="user-ring"></div><div class="user-dot"></div></div>
+      <div class="map-legend">
+        <div class="legend-row"><div class="l-dot" style="background:#22D3EE"></div>Available</div>
+        <div class="legend-row" style="margin-top:3px"><div class="l-dot" style="background:#FBBF24"></div>Near Full</div>
+        <div class="legend-row" style="margin-top:3px"><div class="l-dot" style="background:#F43F5E"></div>Full</div>
+      </div>
+    </div>
+  </div>
+  <div class="screen-body" style="padding-bottom:calc(var(--safe-bottom)+70px)">
+    <div class="shelter-list">
+      <div style="font-size:11px;color:var(--muted);padding:0 0 2px">4 centers nearby · Sorted by distance</div>
+      <div class="shelter-item"><div class="si-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div style="min-width:0"><div class="si-name">Rumagayray Elementary School</div><div class="si-loc">Brgy. Rumagayray · 0.4 km</div></div><div class="si-right"><div class="cap-bar"><div class="cap-fill" style="width:45%;background:#22D3EE"></div></div><div style="font-size:10px;color:#22D3EE">45% full</div></div></div>
+      <div class="shelter-item"><div class="si-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div><div style="min-width:0"><div class="si-name">Compo Barangay Hall</div><div class="si-loc">Brgy. Compo · 1.1 km</div></div><div class="si-right"><div class="cap-bar"><div class="cap-fill" style="width:62%;background:#FBBF24"></div></div><div style="font-size:10px;color:#FBBF24">62% full</div></div></div>
+      <div class="shelter-item"><div class="si-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div style="min-width:0"><div class="si-name">Compo Multi-Purpose Gym</div><div class="si-loc">Brgy. Compo · 1.8 km</div></div><div class="si-right"><div class="cap-bar"><div class="cap-fill" style="width:78%;background:#FBBF24"></div></div><div style="font-size:10px;color:#FBBF24">78% full</div></div></div>
+      <div class="shelter-item"><div class="si-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div style="min-width:0"><div class="si-name">Gines Elementary School</div><div class="si-loc">Brgy. Gines · 2.3 km · Full</div></div><div class="si-right"><div class="cap-bar"><div class="cap-fill" style="width:100%;background:#F43F5E"></div></div><div style="font-size:10px;color:#F43F5E">FULL</div></div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn on" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ ALERTS ══════════════ -->
+<div class="screen" id="screen-alerts">
+  <div class="statusbar"><span>9:41</span><span></span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Emergency Alerts</div><div class="topbar-icon" onclick="showScreen('home')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+  <div class="filter-row">
+    <button class="fpill on">All</button><button class="fpill">Weather</button><button class="fpill">Flood</button><button class="fpill">Evacuation</button><button class="fpill">Road</button>
+  </div>
+  <div class="screen-body">
+    <div class="alert-list">
+      <div class="alert-card" style="background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.3)"><div class="ac-head"><span class="ac-badge" style="background:rgba(244,63,94,.2);color:#F43F5E">CRITICAL</span><span class="ac-time">5 min ago</span></div><div class="ac-title">⛔ Mandatory Evacuation Order</div><div class="ac-body">Residents of low-lying areas in Brgy. Rumagayray and Brgy. Compo are ordered to evacuate immediately due to rising floodwaters.</div></div>
+      <div class="alert-card" style="background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.3)"><div class="ac-head"><span class="ac-badge" style="background:rgba(251,191,36,.2);color:var(--warn)">WARNING</span><span class="ac-time">32 min ago</span></div><div class="ac-title">🌧 Yellow Rainfall Warning</div><div class="ac-body">PAGASA has raised Yellow Rainfall Warning over San Enrique. Expect 7.5–15mm per hour. Prepare emergency kits.</div></div>
+      <div class="alert-card" style="background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.3)"><div class="ac-head"><span class="ac-badge" style="background:rgba(34,211,238,.15);color:var(--accent2)">INFO</span><span class="ac-time">1 hr ago</span></div><div class="ac-title">🏥 Medical Team Deployed</div><div class="ac-body">DOH mobile health team is now stationed at Rumagayray ES evacuation center.</div></div>
+      <div class="alert-card" style="background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.3)"><div class="ac-head"><span class="ac-badge" style="background:rgba(74,222,128,.15);color:var(--accent3)">UPDATE</span><span class="ac-time">2 hrs ago</span></div><div class="ac-title">✅ Road Cleared — Brgy. Compo</div><div class="ac-body">The main access road to Brgy. Compo has been cleared. Route is now accessible for evacuation vehicles.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ KIT ══════════════ -->
+<div class="screen" id="screen-kit">
+  <div class="statusbar"><span>9:41</span><span></span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Emergency Go Bag</div></div>
+  <div class="screen-body">
+    <div class="prog-bar-wrap">
+      <div class="prog-label">Preparedness Progress</div>
+      <div class="prog-track"><div class="prog-fill" id="kit-prog" style="width:33%"></div></div>
+      <div class="prog-val" id="kit-pct">4 / 12 items ready</div>
+    </div>
+    <div class="kit-section">
+      <div class="kit-cat">
+        <div class="kit-cat-head"><div class="kc-icon" style="background:rgba(244,63,94,.15)"><svg viewBox="0 0 24 24" stroke="#F43F5E"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="kc-title">First Aid & Medicines</div><div class="kc-prog">2/4</div></div>
+        <div class="kit-item done"><div class="kit-cb checked" onclick="toggleKit(this)"></div><div class="kit-item-label">First aid kit (bandages, antiseptic)</div></div>
+        <div class="kit-item done"><div class="kit-cb checked" onclick="toggleKit(this)"></div><div class="kit-item-label">7-day supply of prescription medicines</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Thermometer & blood pressure monitor</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Oral rehydration salts (ORS)</div></div>
+      </div>
+      <div class="kit-cat">
+        <div class="kit-cat-head"><div class="kc-icon" style="background:rgba(34,211,238,.15)"><svg viewBox="0 0 24 24" stroke="var(--accent2)"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 14.5v-9m-4 4.5h8"/></svg></div><div class="kc-title">Food & Water</div><div class="kc-prog">1/4</div></div>
+        <div class="kit-item done"><div class="kit-cb checked" onclick="toggleKit(this)"></div><div class="kit-item-label">3-day water supply (2L/person/day)</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Canned goods & non-perishable food</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Manual can opener</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Water purification tablets</div></div>
+      </div>
+      <div class="kit-cat">
+        <div class="kit-cat-head"><div class="kc-icon" style="background:rgba(251,191,36,.15)"><svg viewBox="0 0 24 24" stroke="var(--warn)"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div class="kc-title">Documents & Essentials</div><div class="kc-prog">1/4</div></div>
+        <div class="kit-item done"><div class="kit-cb checked" onclick="toggleKit(this)"></div><div class="kit-item-label">Copies of IDs & birth certificates</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Emergency contact numbers list</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Cash (small bills) in waterproof bag</div></div>
+        <div class="kit-item"><div class="kit-cb" onclick="toggleKit(this)"></div><div class="kit-item-label">Flashlight + extra batteries</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ CHAT ══════════════ -->
+<div class="screen" id="screen-chat">
+  <div class="statusbar"><span>9:41</span><span></span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Shelter Chat</div></div>
+  <div class="screen-body">
+    <div class="chat-list">
+      <div class="chat-thread" onclick="openChat(0)"><div class="ct-avatar" style="background:rgba(34,211,238,.15);color:var(--accent2)">RY</div><div style="min-width:0"><div class="ct-name">Rumagayray ES Admin</div><div class="ct-msg">Maayong adlaw! May bakante pa kami diri.</div></div><div class="ct-right"><div class="ct-time">9:38</div><div class="ct-badge">2</div></div></div>
+      <div class="chat-thread" onclick="openChat(1)"><div class="ct-avatar" style="background:rgba(74,222,128,.15);color:var(--accent3)">CP</div><div style="min-width:0"><div class="ct-name">Compo Barangay Hall</div><div class="ct-msg">We have medical support available now.</div></div><div class="ct-right"><div class="ct-time">9:15</div></div></div>
+      <div class="chat-thread" onclick="openChat(2)"><div class="ct-avatar" style="background:rgba(249,115,22,.15);color:var(--accent)">CG</div><div style="min-width:0"><div class="ct-name">Compo Gym Host</div><div class="ct-msg">Please bring your own sleeping materials.</div></div><div class="ct-right"><div class="ct-time">8:52</div></div></div>
+      <div class="chat-thread" onclick="openChat(3)"><div class="ct-avatar" style="background:rgba(167,139,250,.15);color:#a78bfa">MD</div><div style="min-width:0"><div class="ct-name">MDRRMO San Enrique</div><div class="ct-msg">Stay tuned for official updates.</div></div><div class="ct-right"><div class="ct-time">8:00</div><div class="ct-badge">1</div></div></div>
+    </div>
+  </div>
+  <div id="chat-msg-view">
+    <div class="chat-header">
+      <div class="chat-back" onclick="closeChat()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div><div class="chat-name" id="chat-name">Rumagayray ES Admin</div><div class="chat-status">● Online</div></div>
+    </div>
+    <div class="messages" id="chat-messages">
+      <div class="msg in"><div class="msg-bubble">Maayong adlaw! May ara kami sang available nga shelter space. Pila kamo?</div><div class="msg-time">9:38 AM</div></div>
+      <div class="msg out"><div class="msg-bubble">Hello! Lima kami ka tawo. May ara pa kamo sang space para sa naga-wheelchair?</div><div class="msg-time">9:39 AM</div></div>
+      <div class="msg in"><div class="msg-bubble">Huo, accessible gid ang amon pasilidad. Dali kamo diri!</div><div class="msg-time">9:40 AM</div></div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chat-text" placeholder="Type a message..."/>
+      <div class="chat-send" onclick="sendMsg()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ HOST ══════════════ -->
+<div class="screen" id="screen-host">
+  <div class="statusbar"><span>9:41</span><span></span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Register as Host</div></div>
+  <div class="screen-body">
+    <div style="padding:0 14px 10px;font-size:13px;color:var(--muted);line-height:1.5">Open your home or property as a temporary evacuation shelter during disasters.</div>
+    <div class="form-wrap">
+      <div class="form-section">
+        <div class="fs-title">Personal Info</div>
+        <div class="field"><label>Full Name</label><input type="text" placeholder="Juan Dela Cruz"/></div>
+        <div class="field"><label>Contact Number</label><input type="tel" placeholder="+63 912 345 6789"/></div>
+        <div class="field"><label>Email Address</label><input type="email" placeholder="juan@example.com"/></div>
+      </div>
+      <div class="form-section">
+        <div class="fs-title">Property Details</div>
+        <div class="field"><label>Property Type</label><select><option>Residential House</option><option>Apartment / Condo</option><option>Commercial Building</option><option>Farm / Open Land</option></select></div>
+        <div class="field"><label>Barangay</label>
+          <div class="bray-grid">
+            <div class="bray-pill" onclick="selBray(this)">Abaca</div>
+            <div class="bray-pill" onclick="selBray(this)">Cabugao Nuevo</div>
+            <div class="bray-pill" onclick="selBray(this)">Cabugao Viejo</div>
+            <div class="bray-pill" onclick="selBray(this)">Camiri</div>
+            <div class="bray-pill" onclick="selBray(this)">Compo</div>
+            <div class="bray-pill" onclick="selBray(this)">Cubay</div>
+            <div class="bray-pill" onclick="selBray(this)">Gines</div>
+            <div class="bray-pill" onclick="selBray(this)">Garita</div>
+            <div class="bray-pill" onclick="selBray(this)">Madarag</div>
+            <div class="bray-pill" onclick="selBray(this)">Poblacion Ilawod</div>
+            <div class="bray-pill" onclick="selBray(this)">Poblacion Ilaya</div>
+            <div class="bray-pill" onclick="selBray(this)">Rumagayray</div>
+          </div>
+        </div>
+        <div class="field"><label>Max Evacuee Capacity</label><input type="number" placeholder="e.g., 20"/></div>
+        <div class="field"><label>Special Facilities (optional)</label><textarea placeholder="e.g., generator, water tank, medical supplies..."></textarea></div>
+      </div>
+      <button class="submit-btn" onclick="submitHost()">Submit Registration</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn on" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ RESIDENT DASHBOARD ══════════════ -->
+<div class="screen" id="screen-dash">
+  <div class="statusbar"><span>9:41</span><span>Overview</span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Dashboard</div></div>
+  <div class="screen-body">
+    <div style="padding:0 14px 10px;font-size:13px;color:var(--muted)">San Enrique · Last updated: 9:41 AM</div>
+    <div class="stat-grid" style="padding:0 14px 12px">
+      <div class="stat-card"><div class="stat-label">Total Evacuees</div><div class="stat-val" style="color:var(--accent)">1,247</div><div class="stat-sub">↑ 83 in last hour</div></div>
+      <div class="stat-card"><div class="stat-label">Active Shelters</div><div class="stat-val" style="color:var(--accent2)">7</div><div class="stat-sub">3 at capacity</div></div>
+      <div class="stat-card"><div class="stat-label">Total Capacity</div><div class="stat-val" style="color:var(--accent3)">2,450</div><div class="stat-sub">51% utilized</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Hosts</div><div class="stat-val" style="color:var(--warn)">12</div><div class="stat-sub">Awaiting approval</div></div>
+    </div>
+    <div class="section-title">Shelter Status</div>
+    <div style="padding:0 14px;display:flex;flex-direction:column;gap:8px">
+      <div class="cap-row"><div class="cap-row-head"><div class="cap-name">Rumagayray Elementary School</div><div class="cap-pct" style="color:#22D3EE">45%</div></div><div class="cap-track"><div class="cap-fill2" style="width:45%;background:#22D3EE"></div></div><div class="cap-meta"><span>225 / 500 evacuees</span><span class="tag tag-open">Available</span></div></div>
+      <div class="cap-row"><div class="cap-row-head"><div class="cap-name">Compo Barangay Hall</div><div class="cap-pct" style="color:var(--warn)">62%</div></div><div class="cap-track"><div class="cap-fill2" style="width:62%;background:var(--warn)"></div></div><div class="cap-meta"><span>124 / 200 evacuees</span><span class="tag tag-warn">Near Full</span></div></div>
+      <div class="cap-row"><div class="cap-row-head"><div class="cap-name">Compo Multi-Purpose Gym</div><div class="cap-pct" style="color:var(--warn)">78%</div></div><div class="cap-track"><div class="cap-fill2" style="width:78%;background:var(--warn)"></div></div><div class="cap-meta"><span>273 / 350 evacuees</span><span class="tag tag-warn">Near Full</span></div></div>
+      <div class="cap-row"><div class="cap-row-head"><div class="cap-name">Gines Elementary School</div><div class="cap-pct" style="color:var(--danger)">100%</div></div><div class="cap-track"><div class="cap-fill2" style="width:100%;background:var(--danger)"></div></div><div class="cap-meta"><span>400 / 400 evacuees</span><span class="tag tag-full">Full</span></div></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn on" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ OFFLINE ══════════════ -->
+<div class="screen" id="screen-offline">
+  <div class="statusbar"><span>9:41</span><span>Offline Mode</span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Offline Access</div></div>
+  <div class="screen-body">
+    <div class="offline-banner">
+      <div class="ob-icon"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0114.08 0M1.42 9a16 16 0 0121.16 0M8.53 16.11a6 6 0 016.95 0M12 20h.01"/></svg></div>
+      <div class="ob-text"><div class="t1">Offline Ready</div><div class="t2">Essential data cached · Last sync: 9:38 AM</div></div>
+    </div>
+    <div class="section-title">Emergency Guides</div>
+    <div class="guide-list">
+      <div class="guide-card"><div class="gc-icon" style="background:rgba(244,63,94,.15)"><svg viewBox="0 0 24 24" stroke="#F43F5E"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div class="gc-label">Flood Response Guide</div><div class="gc-size">Tagalog · 2.1 MB</div></div><div class="gc-dl"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div></div>
+      <div class="guide-card"><div class="gc-icon" style="background:rgba(251,191,36,.15)"><svg viewBox="0 0 24 24" stroke="var(--warn)"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div><div><div class="gc-label">Typhoon Preparedness</div><div class="gc-size">English/Filipino · 1.8 MB</div></div><div class="gc-dl"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div></div>
+      <div class="guide-card"><div class="gc-icon" style="background:rgba(74,222,128,.15)"><svg viewBox="0 0 24 24" stroke="var(--accent3)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><div class="gc-label">Evacuation Route Maps</div><div class="gc-size">All 12 Barangays · 4.2 MB</div></div><div class="gc-dl"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ COMMUNITY ══════════════ -->
+<div class="screen" id="screen-community">
+  <div class="statusbar"><span>9:41</span><span></span><span>⚡ 87%</span></div>
+  <div class="topbar"><div class="topbar-title">Community Reports</div></div>
+  <div style="padding:0 14px 6px;font-size:12px;color:var(--muted);flex-shrink:0">Real-time hazard reports from San Enrique residents</div>
+  <div class="screen-body">
+    <div class="report-list" id="community-list">
+      <div class="report-card"><div class="rc-head"><span class="rc-type" style="background:rgba(244,63,94,.15);color:#F43F5E">FLOODING</span><span class="rc-time">4 min ago</span></div><div class="rc-title">Knee-deep flood on main road</div><div class="rc-desc">Road to Brgy. Compo from Sitio Cabas-an is now flooded knee-deep. Do not pass! Use alternate via Brgy. Rumagayray.</div><div class="rc-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Brgy. Compo junction · 👍 23 confirmed</div></div>
+      <div class="report-card"><div class="rc-head"><span class="rc-type" style="background:rgba(251,191,36,.15);color:var(--warn)">BLOCKED ROAD</span><span class="rc-time">18 min ago</span></div><div class="rc-title">Fallen tree blocking Gines road</div><div class="rc-desc">Large tree fell across the road near Gines creek bridge. Cannot pass by vehicle. MDRRMO notified.</div><div class="rc-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Brgy. Gines, km 4 · 👍 11 confirmed</div></div>
+      <div class="report-card"><div class="rc-head"><span class="rc-type" style="background:rgba(249,115,22,.15);color:var(--accent)">DANGER AREA</span><span class="rc-time">35 min ago</span></div><div class="rc-title">Landslide risk near hillside</div><div class="rc-desc">Soil visibly moving near the hillside in Brgy. Madarag. Cracks visible on the slope.</div><div class="rc-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Brgy. Madarag, hillside · 👍 7 confirmed</div></div>
+    </div>
+  </div>
+  <div class="report-fab" onclick="showReportModal()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+  <div class="nav">
+    <button class="nav-btn" onclick="showScreen('home')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>Home</button>
+    <button class="nav-btn" onclick="showScreen('map')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>Shelters</button>
+    <button class="nav-btn on" onclick="showScreen('community')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Community</button>
+    <button class="nav-btn" onclick="showScreen('host')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Host</button>
+    <button class="nav-btn" onclick="showScreen('dash')"><div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Dashboard</button>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN DASHBOARD ══════════════ -->
+<div class="screen" id="screen-admin">
+  <div class="admin-header">
+    <div class="admin-topbar">
+      <div>
+        <div style="font-size:11px;color:rgba(167,139,250,.7);margin-bottom:2px">MDRRMO Admin Panel</div>
+        <div class="admin-title">Admin Dashboard</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="admin-badge">● LIVE</div>
+        <div class="topbar-icon" onclick="doLogout()" title="Logout" style="background:rgba(167,139,250,.15)">
+          <svg viewBox="0 0 24 24" style="stroke:#a78bfa"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="admin-tabs">
+      <div class="atab on" onclick="adminTab(this,'overview')">Overview</div>
+      <div class="atab" onclick="adminTab(this,'evacuees')">Evacuees</div>
+      <div class="atab" onclick="adminTab(this,'capacity')">Capacity</div>
+      <div class="atab" onclick="adminTab(this,'hosts')">Hosts</div>
+      <div class="atab" onclick="adminTab(this,'shelters')">Shelters</div>
+      <div class="atab" onclick="adminTab(this,'hazards')">Hazards</div>
+      <div class="atab" onclick="adminTab(this,'broadcast')">Broadcast</div>
+      <div class="atab" onclick="adminTab(this,'emergency')">Emergency</div>
+    </div>
+  </div>
+  <div class="admin-body">
+
+    <!-- OVERVIEW -->
+    <div class="admin-section on" id="admin-overview">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Evacuees</div><div class="stat-val" style="color:var(--accent)" id="ov-total">1,247</div><div class="stat-sub">↑ 83 last hour</div></div>
+        <div class="stat-card"><div class="stat-label">Active Shelters</div><div class="stat-val" style="color:var(--accent2)">7</div><div class="stat-sub">3 at capacity</div></div>
+        <div class="stat-card"><div class="stat-label">Open Capacity</div><div class="stat-val" style="color:var(--accent3)">1,203</div><div class="stat-sub">Beds available</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Hosts</div><div class="stat-val" style="color:var(--warn)">12</div><div class="stat-sub">Need approval</div></div>
+        <div class="stat-card"><div class="stat-label">Hazard Reports</div><div class="stat-val" style="color:var(--danger)">8</div><div class="stat-sub">3 unreviewed</div></div>
+        <div class="stat-card"><div class="stat-label">Alerts Sent</div><div class="stat-val" style="color:#a78bfa">24</div><div class="stat-sub">Today</div></div>
+      </div>
+      <div class="section-head">Emergency Shelter Status</div>
+      <div style="background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.25);border-radius:14px;padding:13px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--accent);font-weight:500;margin-bottom:6px">⚠ Gines Elem. — FULL · Redirect incoming evacuees</div>
+        <div style="font-size:11px;color:var(--muted)">Nearest alternative: Camiri Brgy Hall (33% capacity, 2.4 km away)</div>
+      </div>
+      <div class="section-head">Real-time Activity Feed</div>
+      <div id="live-feed"></div>
+    </div>
+
+    <!-- EVACUEES -->
+    <div class="admin-section" id="admin-evacuees">
+      <div class="section-head">Total Evacuee Data</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Registered</div><div class="stat-val" style="color:var(--accent)">1,247</div><div class="stat-sub">Across all shelters</div></div>
+        <div class="stat-card"><div class="stat-label">Children (0–17)</div><div class="stat-val" style="color:var(--accent2)">398</div><div class="stat-sub">31.9% of total</div></div>
+        <div class="stat-card"><div class="stat-label">Elderly (60+)</div><div class="stat-val" style="color:var(--warn)">214</div><div class="stat-sub">17.2% of total</div></div>
+        <div class="stat-card"><div class="stat-label">PWDs</div><div class="stat-val" style="color:#a78bfa">47</div><div class="stat-sub">3.8% of total</div></div>
+      </div>
+      <div class="section-head">By Shelter</div>
+      <div id="evacuee-table"></div>
+      <div class="divider"></div>
+      <div class="section-head">Recent Arrivals (Last 2 Hours)</div>
+      <div id="recent-arrivals"></div>
+    </div>
+
+    <!-- CAPACITY -->
+    <div class="admin-section" id="admin-capacity">
+      <div class="section-head">Shelter Capacity Monitor</div>
+      <div id="capacity-list"></div>
+      <div class="divider"></div>
+      <div class="section-head">Overflow Alert Threshold</div>
+      <div style="background:var(--surface);border-radius:14px;padding:13px;border:1px solid rgba(255,255,255,.05)">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Alert admin when shelter exceeds:</div>
+        <div style="display:flex;gap:8px">
+          <div class="level-pill sel" style="flex:1;font-size:12px" onclick="selThreshold(this)">70% Warn</div>
+          <div class="level-pill" style="flex:1;font-size:12px" onclick="selThreshold(this)">85% Critical</div>
+          <div class="level-pill" style="flex:1;font-size:12px" onclick="selThreshold(this)">95% Full</div>
+        </div>
+        <div style="font-size:11px;color:var(--accent3);margin-top:8px">✓ Auto-notification enabled for MDRRMO</div>
+      </div>
+    </div>
+
+    <!-- HOSTS -->
+    <div class="admin-section" id="admin-hosts">
+      <div class="flex-between">
+        <div class="section-head" style="margin-bottom:0">Pending Host Applications</div>
+        <span class="tag tag-pending" style="font-size:11px;padding:4px 10px" id="pending-count">12 pending</span>
+      </div>
+      <div style="height:10px"></div>
+      <div id="hosts-pending-list"></div>
+      <div class="divider"></div>
+      <div class="section-head">Approved Hosts</div>
+      <div id="hosts-approved-list"></div>
+    </div>
+
+    <!-- SHELTERS -->
+    <div class="admin-section" id="admin-shelters">
+      <div class="flex-between">
+        <div class="section-head" style="margin-bottom:0">Shelter Listings</div>
+        <button class="btn-primary" onclick="showAddShelter()">+ Add Shelter</button>
+      </div>
+      <div style="height:10px"></div>
+      <div id="shelters-list"></div>
+    </div>
+
+    <!-- HAZARDS -->
+    <div class="admin-section" id="admin-hazards">
+      <div class="flex-between">
+        <div class="section-head" style="margin-bottom:0">Hazard Reports</div>
+        <span class="tag tag-full" style="font-size:11px;padding:4px 10px">3 unreviewed</span>
+      </div>
+      <div style="height:10px"></div>
+      <div id="hazards-list"></div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div class="admin-section" id="admin-broadcast">
+      <div class="section-head">Send Alert / Notification</div>
+      <div class="broadcast-form">
+        <div class="bf-label">Alert Level</div>
+        <div class="level-grid">
+          <div class="level-pill sel" onclick="selLevel(this)">🟡 Warning</div>
+          <div class="level-pill" onclick="selLevel(this)">🔴 Critical</div>
+          <div class="level-pill" onclick="selLevel(this)">🟢 Info</div>
+          <div class="level-pill" onclick="selLevel(this)">🔵 Update</div>
+        </div>
+        <div class="bf-label">Send To</div>
+        <select class="bf-select">
+          <option>All Residents & Hosts</option>
+          <option>Residents Only</option>
+          <option>Hosts Only</option>
+          <option>Shelter Admins</option>
+          <option>Brgy. Compo Only</option>
+          <option>Brgy. Rumagayray Only</option>
+          <option>Brgy. Gines Only</option>
+        </select>
+        <div class="bf-label">Alert Title</div>
+        <input class="bf-input" type="text" placeholder="e.g., Mandatory Evacuation Order"/>
+        <div class="bf-label">Message</div>
+        <textarea class="bf-textarea" placeholder="Type your alert message here..."></textarea>
+        <button class="submit-btn" onclick="sendBroadcast()" style="margin-bottom:0">📢 Broadcast Alert</button>
+      </div>
+      <div class="section-head">Recently Sent Alerts</div>
+      <div class="sent-list" id="sent-alerts-list"></div>
+    </div>
+
+    <!-- EMERGENCY -->
+    <div class="admin-section" id="admin-emergency">
+      <div class="emergency-banner">
+        <div class="eb-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div>
+          <div class="eb-title">⛔ ACTIVE EMERGENCY</div>
+          <div class="eb-sub">Yellow Rainfall Warning · Mandatory Evacuation in effect</div>
+        </div>
+      </div>
+      <div class="section-head">Emergency Status by Shelter</div>
+      <div id="emergency-status"></div>
+      <div class="divider"></div>
+      <div class="section-head">Emergency Actions</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <button onclick="emergencyAction('Mandatory evacuation activated for ALL barangays.')" style="background:rgba(244,63,94,.2);border:1px solid rgba(244,63,94,.4);color:var(--danger);padding:14px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left">⛔ Activate Full Evacuation Order</button>
+        <button onclick="emergencyAction('All shelter capacities expanded by 20% emergency override.')" style="background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);color:var(--warn);padding:14px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left">⚡ Override Shelter Capacity Limits</button>
+        <button onclick="emergencyAction('Relief distribution started at all active shelters.')" style="background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);color:var(--accent3);padding:14px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left">🍱 Initiate Relief Distribution</button>
+        <button onclick="emergencyAction('All clear signal sent to all residents and hosts.')" style="background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);color:var(--accent2);padding:14px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left">✅ Send All-Clear Signal</button>
+      </div>
+    </div>
+
+  </div><!-- /admin-body -->
+</div><!-- /screen-admin -->
+
+<!-- ══════ REPORT MODAL ══════ -->
+<div class="report-modal hidden" id="report-modal" onclick="hideReportModal(event)">
+  <div class="rm-sheet" onclick="event.stopPropagation()">
+    <div class="rm-handle"></div>
+    <div class="rm-title">Report a Hazard</div>
+    <div style="font-size:13px;color:var(--muted)">What are you reporting?</div>
+    <div class="rm-types">
+      <div class="rmt sel" onclick="selType(this)"><div class="rmt-icon">🌊</div>Flooding</div>
+      <div class="rmt" onclick="selType(this)"><div class="rmt-icon">🌲</div>Blocked Road</div>
+      <div class="rmt" onclick="selType(this)"><div class="rmt-icon">⚠️</div>Danger Area</div>
+      <div class="rmt" onclick="selType(this)"><div class="rmt-icon">🆘</div>Need Help</div>
+    </div>
+    <div class="field"><label>Barangay / Location</label><input type="text" placeholder="e.g., Brgy. Compo, near bridge"/></div>
+    <div class="field"><label>Description</label><textarea placeholder="Describe the situation briefly..."></textarea></div>
+    <button class="submit-btn" onclick="submitReport()">Submit Report</button>
+  </div>
+</div>
+
+<!-- ══════ ADD/EDIT SHELTER MODAL ══════ -->
+<div class="modal-overlay hidden" id="shelter-modal" onclick="hideShelterModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="shelter-modal-title">Add New Shelter</div>
+    <div class="field"><label>Shelter Name</label><input class="lf-input" id="sm-name" type="text" placeholder="e.g., Abaca Elementary School"/></div>
+    <div class="field"><label>Barangay</label><input class="lf-input" id="sm-brgy" type="text" placeholder="Brgy. Abaca"/></div>
+    <div class="field"><label>Contact Person</label><input class="lf-input" id="sm-contact" type="text" placeholder="Kapitan Name"/></div>
+    <div class="field"><label>Contact Number</label><input class="lf-input" id="sm-phone" type="tel" placeholder="+63 912 000 0000"/></div>
+    <div class="field"><label>Max Capacity</label><input class="lf-input" id="sm-capacity" type="number" placeholder="e.g., 300"/></div>
+    <div class="field"><label>Current Evacuees</label><input class="lf-input" id="sm-current" type="number" placeholder="0"/></div>
+    <div class="field"><label>Facilities</label><input class="lf-input" id="sm-facilities" type="text" placeholder="e.g., Generator, Medical, Wheelchair accessible"/></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="hideShelterModal()">Cancel</button>
+      <button class="modal-save" onclick="saveShelter()">Save Shelter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentUser = null; // 'resident' | 'admin'
+let loginTab = 'resident';
+let kitChecked = 4, kitTotal = 12;
+let editingShelterIdx = null;
+
+const chatNames = ['Rumagayray ES Admin','Compo Barangay Hall','Compo Gym Host','MDRRMO San Enrique'];
+
+// ── DATA STORES ──
+let hosts = {
+  pending: [
+    {id:1, name:'Maria Santos', brgy:'Compo', type:'Residential House', cap:25, phone:'+63 912 111 2233'},
+    {id:2, name:'Pedro Reyes', brgy:'Rumagayray', type:'Farm / Open Land', cap:60, phone:'+63 912 444 5566'},
+    {id:3, name:'Liza Flores', brgy:'Gines', type:'Commercial Building', cap:80, phone:'+63 917 888 9900'},
+    {id:4, name:'Ramon Tuazon', brgy:'Camiri', type:'Residential House', cap:15, phone:'+63 918 222 3344'},
+  ],
+  approved: [
+    {id:5, name:'Elsa Mendoza', brgy:'Poblacion Ilaya', type:'Apartment', cap:40, phone:'+63 912 555 6677'},
+    {id:6, name:'Jun Dela Cruz', brgy:'Cubay', type:'Residential House', cap:20, phone:'+63 919 333 4455'},
+  ]
+};
+
+let shelters = [
+  {name:'Rumagayray Elementary School', brgy:'Brgy. Rumagayray', contact:'Kapitan Ramos', phone:'+63 912 100 0001', capacity:500, current:225, facilities:'Wheelchair, Generator, Medical'},
+  {name:'Compo Barangay Hall', brgy:'Brgy. Compo', contact:'Kapitan Cruz', phone:'+63 912 100 0002', capacity:200, current:124, facilities:'Medical'},
+  {name:'Compo Multi-Purpose Gym', brgy:'Brgy. Compo', contact:'Kagawad Santos', phone:'+63 912 100 0003', capacity:350, current:273, facilities:'Restrooms, Cooking Area'},
+  {name:'Gines Elementary School', brgy:'Brgy. Gines', contact:'Kapitan Lim', phone:'+63 912 100 0004', capacity:400, current:400, facilities:'Medical, Generator'},
+  {name:'Camiri Barangay Hall', brgy:'Brgy. Camiri', contact:'Kapitan Reyes', phone:'+63 912 100 0005', capacity:300, current:98, facilities:'BFAR Rescue Boat'},
+];
+
+let hazards = [
+  {type:'FLOODING', title:'Knee-deep flood on main road', loc:'Brgy. Compo junction', time:'4 min ago', status:'unreviewed', desc:'Road to Brgy. Compo is flooded knee-deep. Use alternate via Brgy. Rumagayray.'},
+  {type:'BLOCKED ROAD', title:'Fallen tree blocking Gines road', loc:'Brgy. Gines, km 4', time:'18 min ago', status:'unreviewed', desc:'Large tree fell across road near Gines creek bridge.'},
+  {type:'DANGER AREA', title:'Landslide risk near hillside', loc:'Brgy. Madarag', time:'35 min ago', status:'unreviewed', desc:'Soil visibly moving near hillside. Cracks visible on slope.'},
+  {type:'INFO', title:'Rescue boat stationed at Camiri', loc:'Brgy. Camiri', time:'1 hr ago', status:'reviewed', desc:'BFAR rescue boat now stationed at shoreline.'},
+  {type:'FLOODING', title:'Gines Creek rising fast', loc:'Brgy. Gines creek', time:'2 hrs ago', status:'resolved', desc:'Creek level at 2.1m. Residents within 50m should move to higher ground.'},
+];
+
+let sentAlerts = [
+  {level:'🔴 Critical', title:'Mandatory Evacuation Order', to:'All Residents', time:'5 min ago', msg:'Residents of low-lying areas in Brgy. Rumagayray and Brgy. Compo must evacuate immediately.'},
+  {level:'🟡 Warning', title:'Yellow Rainfall Warning', to:'All Residents & Hosts', time:'32 min ago', msg:'PAGASA Yellow Rainfall Warning in effect. Prepare emergency kits.'},
+  {level:'🟢 Info', title:'Medical Team Deployed', to:'Shelter Admins', time:'1 hr ago', msg:'DOH mobile health team stationed at Rumagayray ES.'},
+];
+
+const liveFeedData = [
+  {t:'9:41',shelter:'Rumagayray ES',delta:'+12',dir:'up'},
+  {t:'9:38',shelter:'Compo Gym',delta:'+8',dir:'up'},
+  {t:'9:35',shelter:'Camiri Brgy Hall',delta:'+5',dir:'up'},
+  {t:'9:30',shelter:'Gines Elem.',delta:'FULL',dir:'dn'},
+  {t:'9:22',shelter:'Compo Brgy Hall',delta:'+3',dir:'up'},
+  {t:'9:15',shelter:'Rumagayray ES',delta:'+20',dir:'up'},
+];
+
+const recentArrivals = [
+  {shelter:'Rumagayray ES',count:12,time:'9:41 AM',note:'Family group, 3 children'},
+  {shelter:'Compo Gym',count:8,time:'9:38 AM',note:'Includes 2 elderly'},
+  {shelter:'Camiri Brgy Hall',count:5,time:'9:35 AM',note:'1 PWD, needs ground floor'},
+  {shelter:'Compo Brgy Hall',count:3,time:'9:30 AM',note:''},
+];
+
+// ══════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════
+function switchLoginTab(tab){
+  loginTab = tab;
+  document.querySelectorAll('.ltab').forEach((t,i)=>{
+    t.classList.toggle('on', (i===0&&tab==='resident')||(i===1&&tab==='admin'));
+  });
+  document.getElementById('login-resident-hint').classList.toggle('hidden', tab!=='resident');
+  document.getElementById('login-admin-hint').classList.toggle('hidden', tab!=='admin');
+  document.getElementById('login-id-label').textContent = tab==='admin' ? 'Username' : 'Phone Number';
+  document.getElementById('login-id').placeholder = tab==='admin' ? 'admin' : '+63 912 345 6789';
+  document.getElementById('login-err').textContent = '';
+}
+
+function doLogin(){
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value.trim();
+  const err = document.getElementById('login-err');
+  if(!id || !pw){ err.textContent='Please fill in all fields.'; return; }
+  if(loginTab === 'admin'){
+    if(id==='admin' && pw==='mdrrmo2024'){
+      currentUser='admin';
+      err.textContent='';
+      document.getElementById('screen-login').classList.remove('active');
+      showAdminScreen();
+    } else {
+      err.textContent='Invalid admin credentials.';
+    }
+  } else {
+    if(pw.length < 4){ err.textContent='Password too short.'; return; }
+    currentUser='resident';
+    err.textContent='';
+    document.getElementById('screen-login').classList.remove('active');
+    showScreen('home');
+  }
+}
+
+function doLogout(){
+  currentUser=null;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('login-id').value='';
+  document.getElementById('login-pw').value='';
+  document.getElementById('login-err').textContent='';
+}
+
+// ══════════════════════════════════════
+//  SCREEN NAV
+// ══════════════════════════════════════
+function showScreen(id){
+  if(id==='dash' && currentUser==='admin'){
+    showAdminScreen(); return;
+  }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('screen-'+id);
+  if(el){ el.classList.add('active'); const b=el.querySelector('.screen-body'); if(b) b.scrollTop=0; }
+}
+
+function showAdminScreen(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-admin').classList.add('active');
+  renderAdminData();
+}
+
+// ══════════════════════════════════════
+//  ADMIN TABS
+// ══════════════════════════════════════
+function adminTab(el, section){
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('on'));
+  document.getElementById('admin-'+section).classList.add('on');
+}
+
+function renderAdminData(){
+  renderLiveFeed();
+  renderEvacuees();
+  renderCapacity();
+  renderHosts();
+  renderSheltersList();
+  renderHazards();
+  renderSentAlerts();
+  renderEmergencyStatus();
+}
+
+// ── LIVE FEED ──
+function renderLiveFeed(){
+  const el = document.getElementById('live-feed');
+  el.innerHTML = liveFeedData.map(r=>`
+    <div class="live-row">
+      <div class="lr-time">${r.t}</div>
+      <div class="lr-shelter">${r.shelter}</div>
+      <div class="lr-delta ${r.dir}">${r.delta}</div>
+    </div>`).join('');
+}
+
+// ── EVACUEES ──
+function renderEvacuees(){
+  const t = document.getElementById('evacuee-table');
+  t.innerHTML = shelters.map(s=>{
+    const pct = Math.round(s.current/s.capacity*100);
+    const col = pct>=100?'var(--danger)':pct>=70?'var(--warn)':'var(--accent2)';
+    return `<div class="admin-row">
+      <div class="ar-main">
+        <div class="ar-name">${s.name}</div>
+        <div class="ar-sub">${s.brgy}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:15px;font-weight:700;font-family:'Syne',sans-serif;color:${col}">${s.current}</div>
+        <div style="font-size:10px;color:var(--muted)">/ ${s.capacity}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const ra = document.getElementById('recent-arrivals');
+  ra.innerHTML = recentArrivals.map(r=>`
+    <div class="admin-row">
+      <div class="ar-main">
+        <div class="ar-name">${r.shelter}</div>
+        <div class="ar-sub">${r.note||'No additional notes'}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:14px;font-weight:600;color:var(--accent3)">+${r.count}</div>
+        <div style="font-size:10px;color:var(--muted)">${r.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── CAPACITY ──
+function renderCapacity(){
+  const el = document.getElementById('capacity-list');
+  el.innerHTML = shelters.map(s=>{
+    const pct = Math.round(s.current/s.capacity*100);
+    const col = pct>=100?'var(--danger)':pct>=70?'var(--warn)':'var(--accent3)';
+    const tag = pct>=100?'Full':pct>=70?'Near Full':'Available';
+    const tagCls = pct>=100?'tag-full':pct>=70?'tag-warn':'tag-open';
+    return `<div class="cap-row">
+      <div class="cap-row-head">
+        <div class="cap-name">${s.name}</div>
+        <span class="tag ${tagCls}">${tag}</span>
+      </div>
+      <div class="cap-track"><div class="cap-fill2" style="width:${pct}%;background:${col}"></div></div>
+      <div class="cap-meta">
+        <span>${s.current} / ${s.capacity} evacuees</span>
+        <span style="color:${col};font-weight:600">${pct}%</span>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px">📞 ${s.contact} · ${s.phone}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── HOSTS ──
+function renderHosts(){
+  const pl = document.getElementById('hosts-pending-list');
+  pl.innerHTML = hosts.pending.length === 0
+    ? `<div style="text-align:center;padding:20px;font-size:13px;color:var(--muted)">No pending applications</div>`
+    : hosts.pending.map((h,i)=>`
+    <div class="admin-row" id="host-p-${h.id}">
+      <div class="ar-main">
+        <div class="ar-name">${h.name}</div>
+        <div class="ar-sub">${h.type} · ${h.brgy} · Cap: ${h.cap} · ${h.phone}</div>
+      </div>
+      <div class="ar-actions">
+        <button class="btn-sm btn-approve" onclick="approveHost(${h.id})">✓ Approve</button>
+        <button class="btn-sm btn-reject" onclick="rejectHost(${h.id})">✗ Reject</button>
+      </div>
+    </div>`).join('');
+  const al = document.getElementById('hosts-approved-list');
+  al.innerHTML = hosts.approved.map(h=>`
+    <div class="admin-row">
+      <div class="ar-main">
+        <div class="ar-name">${h.name}</div>
+        <div class="ar-sub">${h.type} · ${h.brgy} · Cap: ${h.cap}</div>
+      </div>
+      <span class="tag tag-open" style="flex-shrink:0">Approved</span>
+    </div>`).join('');
+  document.getElementById('pending-count').textContent = hosts.pending.length + ' pending';
+}
+
+function approveHost(id){
+  const idx = hosts.pending.findIndex(h=>h.id===id);
+  if(idx===-1) return;
+  const h = hosts.pending.splice(idx,1)[0];
+  hosts.approved.push(h);
+  renderHosts();
+  toast('✅ Host approved: '+h.name);
+}
+function rejectHost(id){
+  const idx = hosts.pending.findIndex(h=>h.id===id);
+  if(idx===-1) return;
+  const h = hosts.pending.splice(idx,1)[0];
+  renderHosts();
+  toast('❌ Host rejected: '+h.name);
+}
+
+// ── SHELTERS ──
+function renderSheltersList(){
+  const el = document.getElementById('shelters-list');
+  el.innerHTML = shelters.map((s,i)=>{
+    const pct = Math.round(s.current/s.capacity*100);
+    const col = pct>=100?'var(--danger)':pct>=70?'var(--warn)':'var(--accent2)';
+    return `<div class="admin-row">
+      <div class="ar-main">
+        <div class="ar-name">${s.name}</div>
+        <div class="ar-sub">${s.brgy} · ${s.current}/${s.capacity} · <span style="color:${col}">${pct}%</span></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">${s.facilities}</div>
+      </div>
+      <div class="ar-actions">
+        <button class="btn-sm btn-edit" onclick="editShelter(${i})">✎ Edit</button>
+        <button class="btn-sm btn-delete" onclick="deleteShelter(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showAddShelter(){
+  editingShelterIdx = null;
+  document.getElementById('shelter-modal-title').textContent='Add New Shelter';
+  ['sm-name','sm-brgy','sm-contact','sm-phone','sm-facilities'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sm-capacity').value='';
+  document.getElementById('sm-current').value='0';
+  document.getElementById('shelter-modal').classList.remove('hidden');
+}
+function editShelter(i){
+  editingShelterIdx = i;
+  const s = shelters[i];
+  document.getElementById('shelter-modal-title').textContent='Edit Shelter';
+  document.getElementById('sm-name').value = s.name;
+  document.getElementById('sm-brgy').value = s.brgy;
+  document.getElementById('sm-contact').value = s.contact;
+  document.getElementById('sm-phone').value = s.phone;
+  document.getElementById('sm-capacity').value = s.capacity;
+  document.getElementById('sm-current').value = s.current;
+  document.getElementById('sm-facilities').value = s.facilities;
+  document.getElementById('shelter-modal').classList.remove('hidden');
+}
+function hideShelterModal(e){
+  if(!e || e.target===document.getElementById('shelter-modal'))
+    document.getElementById('shelter-modal').classList.add('hidden');
+}
+function saveShelter(){
+  const name = document.getElementById('sm-name').value.trim();
+  const brgy = document.getElementById('sm-brgy').value.trim();
+  if(!name||!brgy){ toast('Please fill in required fields.'); return; }
+  const s = {
+    name, brgy,
+    contact: document.getElementById('sm-contact').value.trim()||'—',
+    phone: document.getElementById('sm-phone').value.trim()||'—',
+    capacity: parseInt(document.getElementById('sm-capacity').value)||100,
+    current: parseInt(document.getElementById('sm-current').value)||0,
+    facilities: document.getElementById('sm-facilities').value.trim()||'—',
+  };
+  if(editingShelterIdx !== null){ shelters[editingShelterIdx]=s; toast('✅ Shelter updated.'); }
+  else { shelters.push(s); toast('✅ Shelter added.'); }
+  hideShelterModal();
+  renderSheltersList();
+  renderCapacity();
+  renderEvacuees();
+  renderEmergencyStatus();
+}
+function deleteShelter(i){
+  if(!confirm('Delete shelter "'+shelters[i].name+'"?')) return;
+  shelters.splice(i,1);
+  renderSheltersList();
+  renderCapacity();
+  renderEvacuees();
+  toast('🗑 Shelter deleted.');
+}
+
+// ── HAZARDS ──
+const hazardColors = {
+  'FLOODING':['rgba(244,63,94,.15)','#F43F5E'],
+  'BLOCKED ROAD':['rgba(251,191,36,.15)','var(--warn)'],
+  'DANGER AREA':['rgba(249,115,22,.15)','var(--accent)'],
+  'INFO':['rgba(34,211,238,.15)','var(--accent2)'],
+};
+function renderHazards(){
+  const el = document.getElementById('hazards-list');
+  el.innerHTML = hazards.map((h,i)=>{
+    const [bg,col] = hazardColors[h.type]||['rgba(255,255,255,.1)','var(--text)'];
+    const statusTag = h.status==='resolved'?'<span class="tag tag-resolved">Resolved</span>':h.status==='reviewed'?'<span class="tag tag-open">Reviewed</span>':'<span class="tag tag-full">Unreviewed</span>';
+    return `<div class="admin-row">
+      <div class="ar-main">
+        <div class="rc-head" style="margin-bottom:4px"><span class="rc-type" style="background:${bg};color:${col}">${h.type}</span>${statusTag}<span style="font-size:10px;color:var(--muted);margin-left:auto">${h.time}</span></div>
+        <div class="ar-name">${h.title}</div>
+        <div class="ar-sub">${h.loc} — ${h.desc.substring(0,60)}...</div>
+      </div>
+      <div class="ar-actions" style="flex-direction:column;gap:5px">
+        ${h.status!=='resolved'?`<button class="btn-sm btn-resolve" onclick="resolveHazard(${i})">Resolve</button>`:''}
+        ${h.status==='unreviewed'?`<button class="btn-sm btn-view" onclick="reviewHazard(${i})">Review</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function resolveHazard(i){ hazards[i].status='resolved'; renderHazards(); toast('✅ Report marked as resolved.'); }
+function reviewHazard(i){ hazards[i].status='reviewed'; renderHazards(); toast('👁 Report marked as reviewed.'); }
+
+// ── BROADCAST ──
+function selLevel(el){ document.querySelectorAll('.level-pill').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
+function sendBroadcast(){
+  const title = document.querySelector('.admin-body .bf-input').value.trim();
+  const msg = document.querySelector('.admin-body .bf-textarea').value.trim();
+  const level = document.querySelector('.level-pill.sel')?.textContent||'🟡 Warning';
+  const to = document.querySelector('.admin-body .bf-select').value;
+  if(!title||!msg){ toast('Please fill in title and message.'); return; }
+  sentAlerts.unshift({level,title,to,msg,time:'Just now'});
+  document.querySelector('.admin-body .bf-input').value='';
+  document.querySelector('.admin-body .bf-textarea').value='';
+  renderSentAlerts();
+  toast('📢 Alert broadcast sent to '+to+'!');
+}
+function renderSentAlerts(){
+  const el = document.getElementById('sent-alerts-list');
+  el.innerHTML = sentAlerts.map(a=>`
+    <div class="sent-item">
+      <div class="sent-head">
+        <span style="font-size:12px">${a.level}</span>
+        <span style="font-size:10px;color:var(--muted);margin-left:auto">${a.time}</span>
+      </div>
+      <div class="sent-title">${a.title}</div>
+      <div class="sent-body">${a.msg}</div>
+      <div class="sent-meta">→ Sent to: ${a.to}</div>
+    </div>`).join('');
+}
+
+// ── EMERGENCY ──
+function renderEmergencyStatus(){
+  const el = document.getElementById('emergency-status');
+  el.innerHTML = shelters.map(s=>{
+    const pct = Math.round(s.current/s.capacity*100);
+    const col = pct>=100?'var(--danger)':pct>=70?'var(--warn)':'var(--accent3)';
+    const status = pct>=100?'⛔ FULL — Redirect':pct>=70?'⚠ Near Capacity':'✅ Accepting';
+    return `<div class="admin-row">
+      <div class="ar-main">
+        <div class="ar-name">${s.name}</div>
+        <div class="ar-sub" style="color:${col}">${status}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:14px;font-weight:700;font-family:'Syne',sans-serif;color:${col}">${pct}%</div>
+        <div style="font-size:10px;color:var(--muted)">${s.current}/${s.capacity}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function emergencyAction(msg){ toast('⚡ '+msg); }
+
+// ── THRESHOLD ──
+function selThreshold(el){ document.querySelectorAll('#admin-capacity .level-pill').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
+
+// ══════════════════════════════════════
+//  SHARED UI
+// ══════════════════════════════════════
+function openChatById(i){ showScreen('chat'); openChat(i); }
+function openChat(i){
+  document.getElementById('chat-name').textContent = chatNames[i]||chatNames[0];
+  document.getElementById('chat-msg-view').classList.add('show');
+}
+function closeChat(){ document.getElementById('chat-msg-view').classList.remove('show'); }
+function sendMsg(){
+  const inp = document.getElementById('chat-text');
+  const txt = inp.value.trim(); if(!txt) return;
+  const msgs = document.getElementById('chat-messages');
+  const m = document.createElement('div');
+  m.className = 'msg out';
+  m.innerHTML = '<div class="msg-bubble">'+txt+'</div><div class="msg-time">Just now</div>';
+  msgs.appendChild(m); inp.value=''; msgs.scrollTop=msgs.scrollHeight;
+}
+document.getElementById('chat-text').addEventListener('keydown',e=>{if(e.key==='Enter') sendMsg()});
+
+function toggleKit(el){
+  const item = el.parentElement;
+  el.classList.toggle('checked');
+  item.classList.toggle('done', el.classList.contains('checked'));
+  kitChecked += el.classList.contains('checked') ? 1 : -1;
+  const pct = Math.round(kitChecked/kitTotal*100);
+  document.getElementById('kit-prog').style.width = pct+'%';
+  document.getElementById('kit-pct').textContent = kitChecked+' / '+kitTotal+' items ready';
+}
+
+function selBray(el){ document.querySelectorAll('.bray-pill').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
+function submitHost(){ toast('✅ Registration submitted!\n\nThank you for registering as a shelter host. MDRRMO San Enrique will review and contact you within 24 hours.'); }
+function selType(el){ document.querySelectorAll('.rmt').forEach(r=>r.classList.remove('sel')); el.classList.add('sel'); }
+function showReportModal(){ document.getElementById('report-modal').classList.remove('hidden'); }
+function hideReportModal(e){ if(!e||e.target===document.getElementById('report-modal')) document.getElementById('report-modal').classList.add('hidden'); }
+function submitReport(){ hideReportModal(); toast('✅ Report submitted!\n\nYour hazard report has been shared with MDRRMO San Enrique. Thank you!'); }
+
+// ── TOAST ──
+let toastTimer;
+function toast(msg){
+  let t = document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;bottom:calc(var(--safe-bottom)+100px);left:50%;transform:translateX(-50%);background:#1F3550;border:1px solid rgba(249,115,22,.4);color:var(--text);padding:12px 18px;border-radius:14px;font-size:13px;z-index:999;max-width:320px;text-align:center;line-height:1.4;transition:opacity .3s;white-space:pre-line;font-family:"DM Sans",sans-serif'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.style.opacity='0'; }, 3000);
+}
+
+// ── FILTER PILLS ──
+document.querySelectorAll('.filter-row').forEach(row=>{
+  row.querySelectorAll('.fpill').forEach(p=>{
+    p.addEventListener('click',()=>{
+      row.querySelectorAll('.fpill').forEach(q=>q.classList.remove('on'));
+      p.classList.add('on');
+    });
+  });
+});
+
+// ── SIMULATE LIVE UPDATES ──
+setInterval(()=>{
+  shelters.forEach(s=>{
+    if(s.current < s.capacity && Math.random()>0.7){
+      s.current += Math.floor(Math.random()*3)+1;
+      if(s.current > s.capacity) s.current = s.capacity;
+    }
+  });
+  const total = shelters.reduce((a,b)=>a+b.current,0);
+  const el = document.getElementById('ov-total');
+  if(el) el.textContent = total.toLocaleString();
+  if(document.getElementById('screen-admin').classList.contains('active')){
+    const sect = document.querySelector('.admin-section.on');
+    if(sect){
+      const id = sect.id.replace('admin-','');
+      if(id==='capacity') renderCapacity();
+      if(id==='evacuees') renderEvacuees();
+      if(id==='emergency') renderEmergencyStatus();
+    }
+  }
+}, 8000);
+</script>
+</body>
+</html>
